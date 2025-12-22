@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Консоль — Лицей</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="{{ url_for('static', path='styles/base.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', path='styles/admin.css') }}" rel="stylesheet">
+</head>
+<body>
+    <header class="admin-nav">
+        <div class="nav-content">
+            <div class="nav-left">
+                <div class="status-dot"></div>
+                <h2>Дашборд <span style="color:#333">/</span> <b>Расписание</b></h2>
+            </div>
+            <div class="nav-right">
+                <a href="/download/docx" class="btn-vercel secondary" style="margin-right:8px">Экспорт DOCX</a>
+                <button onclick="saveAll()" class="btn-vercel primary">Сохранить изменения</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="content">
+        <div class="hero-section">
+            <!-- Секция редактирования главного заголовка -->
+            <div class="title-edit-container">
+                <label class="admin-label">Заголовок главной страницы</label>
+                <input type="text" id="site-title-input" value="{{ site_title }}" class="hero-input" spellcheck="false">
+            </div>
+            <p class="hero-subtitle">Редактируйте заголовок и учебные планы МОБУ "Лицей" в реальном времени.</p>
+        </div>
+
+        <div class="classes_container" id="cards-container">
+            <div class="add-card-btn" onclick="addNewCardToUI()">
+                <div style="font-size:3rem; font-weight:200">+</div>
+                <p>Добавить класс</p>
+            </div>
+
+            {% for sc_class in classes %}
+            <div class="class-card" id="card-{{ sc_class.id }}" data-id="{{ sc_class.id }}">
+                <div class="card-header">
+                    <input type="text" name="name" value="{{ sc_class.name }}" class="input-classname">
+                    <span style="font-size:0.7rem; color: #444">ID {{ sc_class.id }}</span>
+                </div>
+                <div class="lessons-grid">
+                    {% for field in ['first_lesson','second_lesson','third_lesson','fourth_lesson','fifth_lesson','sixth_lesson','seventh_lesson','eighth_lesson'] %}
+                    <div class="input-wrapper">
+                        <span class="lesson-num">{{ loop.index }}</span>
+                        <input type="text" name="{{ field }}" value="{{ sc_class[field] or '' }}">
+                    </div>
+                    {% endfor %}
+                </div>
+                <button onclick="deleteClass({{ sc_class.id }})" class="del-btn">Удалить</button>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    <template id="new-card-template">
+        <div class="class-card" data-id="">
+            <div class="card-header">
+                <input type="text" name="name" placeholder="Напр: 9А" class="input-classname" style="color:var(--blue)">
+            </div>
+            <div class="lessons-grid">
+                {% for i in range(1, 9) %}
+                <div class="input-wrapper">
+                    <span class="lesson-num">{{ i }}</span>
+                    <input type="text" name="{{ ['first','second','third','fourth','fifth','sixth','seventh','eighth'][i-1] }}_lesson">
+                </div>
+                {% endfor %}
+            </div>
+            <button onclick="this.parentElement.remove()" class="del-btn">Отмена</button>
+        </div>
+    </template>
+
+    <script src="{{ url_for('static', path='admin.js') }}"></script>
+</body>
+</html>

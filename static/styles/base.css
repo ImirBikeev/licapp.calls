@@ -1,0 +1,71 @@
+:root {
+    --bg: #000;
+    --accents-1: #111;
+    --accents-2: #333;
+    --accents-3: #444;
+    --foreground: #fff;
+    --secondary: #a1a1a1;
+    --blue: #0070f3;
+    --red: #ff0000;
+    --font-sans: 'Inter', -apple-system, system-ui, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: radial-gradient(circle, #222 1px, transparent 1px);
+    background-size: 32px 32px;
+    opacity: 0.4;
+    z-index: -1;
+}
+
+.btn-vercel {
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.2s;
+    border: 1px solid transparent;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-vercel.primary {
+    background: #fff;
+    color: #000;
+}
+
+.btn-vercel.primary:hover {
+    background: transparent;
+    border-color: #fff;
+    color: #fff;
+}
+
+.btn-vercel.secondary {
+    background: transparent;
+    border-color: var(--accents-2);
+    color: var(--secondary);
+}
+
+.btn-vercel.secondary:hover {
+    border-color: #fff;
+    color: #fff;
+}

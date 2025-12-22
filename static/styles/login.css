@@ -1,0 +1,46 @@
+.login-body {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.login-card {
+    width: 100%; max-width: 380px; padding: 40px;
+    background: rgba(10, 10, 10, 0.8); border: 1px solid var(--accents-2);
+    border-radius: 12px; backdrop-filter: blur(10px);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.5);
+}
+
+.header { text-align: center; margin-bottom: 32px; }
+.header h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.04em; margin-bottom: 8px; }
+.header p { color: var(--secondary); font-size: 0.9rem; }
+
+.form-group { margin-bottom: 20px; }
+label { 
+    display: block; font-size: 0.7rem; text-transform: uppercase; 
+    color: var(--secondary); margin-bottom: 8px; letter-spacing: 0.05em; 
+}
+
+.input-wrapper {
+    background: rgba(255,255,255,0.03); border: 1px solid var(--accents-2);
+    border-radius: 8px; transition: 0.2s;
+}
+.input-wrapper:focus-within { border-color: #fff; background: rgba(255,255,255,0.06); }
+
+input {
+    width: 100%; padding: 12px 16px; background: transparent; border: none;
+    color: #fff; outline: none; font-size: 1rem;
+}
+
+.error-msg {
+    background: rgba(255,0,0,0.1); border: 1px solid red; color: red;
+    padding: 10px; border-radius: 8px; font-size: 0.8rem; text-align: center; margin-bottom: 20px;
+}
+
+.back-link { 
+    display: block; text-align: center; margin-top: 24px; 
+    color: var(--secondary); text-decoration: none; font-size: 0.8rem; 
+}
+.back-link:hover { color: #fff; }

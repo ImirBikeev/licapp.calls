@@ -1,0 +1,125 @@
+.admin-nav {
+    position: fixed; top: 0; left: 0; right: 0; height: 64px;
+    background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--accents-2); z-index: 1000;
+    display: flex; align-items: center; justify-content: center;
+}
+
+.nav-content {
+    width: 100%; max-width: 1200px; padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between;
+}
+
+.nav-left { display: flex; align-items: center; gap: 12px; }
+.status-dot { width: 8px; height: 8px; background: #00ff00; border-radius: 50%; box-shadow: 0 0 8px #00ff00; }
+
+.content { 
+    max-width: 1200px; margin: 0 auto; 
+    padding: 120px 24px 64px; 
+}
+
+.hero-section { text-align: center; margin-bottom: 60px; }
+.hero-title {
+    font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 800; letter-spacing: -0.06em;
+    background: linear-gradient(to bottom, #fff 40%, #666 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 12px;
+}
+.hero-subtitle { color: var(--secondary); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
+
+.classes_container {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 24px; width: 100%;
+}
+
+.class-card {
+    background: var(--accents-1); border: 1px solid var(--accents-2);
+    border-radius: 12px; padding: 24px; transition: all 0.2s ease;
+}
+
+.class-card:hover { 
+    border-color: var(--accents-3); 
+    transform: translateY(-4px); 
+    box-shadow: 0 12px 40px rgba(0,0,0,0.6); 
+}
+
+.card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.input-classname {
+    background: transparent; border: none; color: #fff;
+    font-size: 1.5rem; font-weight: 700; outline: none; width: 80%;
+}
+
+.lessons-grid { display: grid; gap: 8px; }
+.input-wrapper {
+    display: flex; align-items: center; background: rgba(255,255,255,0.03);
+    border: 1px solid var(--accents-2); border-radius: 6px; padding: 2px 12px;
+}
+.input-wrapper:focus-within { border-color: var(--foreground); background: rgba(255,255,255,0.06); }
+.lesson-num { font-size: 0.7rem; color: #555; width: 20px; font-weight: 600; }
+.input-wrapper input {
+    background: transparent; border: none; color: #fff; padding: 8px;
+    width: 100%; font-size: 0.85rem; outline: none;
+}
+
+.add-card-btn {
+    border: 2px dashed var(--accents-2); border-radius: 12px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 400px; cursor: pointer; color: var(--secondary); transition: 0.2s;
+}
+.add-card-btn:hover { border-color: #fff; color: #fff; background: rgba(255,255,255,0.02); }
+
+.del-btn {
+    width: 100%; margin-top: 20px; background: transparent; border: 1px solid var(--accents-2);
+    color: #666; padding: 8px; border-radius: 6px; cursor: pointer; transition: 0.2s;
+}
+.del-btn:hover { border-color: var(--red); color: var(--red); }
+
+.title-edit-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.admin-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--accents-3);
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.hero-input {
+    background: transparent;
+    border: none;
+    color: var(--foreground);
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 800;
+    text-align: center;
+    width: 100%;
+    max-width: 900px;
+    outline: none;
+    letter-spacing: -0.06em;
+    padding: 10px;
+    border-radius: 8px;
+    transition: background 0.2s;
+}
+
+.hero-input:hover, .hero-input:focus {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+/* Изменяем hero-title на hero-input для корректного отображения градиента при вводе */
+.hero-input {
+    background: linear-gradient(to bottom, #fff 40%, #666 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Чтобы при фокусе текст не пропадал в некоторых браузерах из-за градиента */
+.hero-input:focus {
+    background: none;
+    -webkit-text-fill-color: var(--foreground);
+    border: 1px solid var(--accents-2);
+}

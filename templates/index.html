@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LicApp — Расписание</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Используем базу и стили индекса -->
+    <link href="{{ url_for('static', path='styles/base.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', path='styles/index.css') }}" rel="stylesheet">
+</head>
+<body>
+
+<main class="content">
+    <h1>{{ h1 }}</h1>
+    <p style="text-align: center; color: var(--secondary); font-size: 1.1rem; max-width: 600px; margin: 0 auto;">
+        Цифровая платформа для доступа к актуальному расписанию МОБУ "Лицей".
+    </p>
+    
+    <div class="classes_container">
+        {% for sc_class in classes %}
+        <div class="schedule_class">
+            <div class="class_name">{{ sc_class.name }} класс</div>
+            <ul>
+                {% set lessons = [
+                    sc_class.first_lesson, sc_class.second_lesson, sc_class.third_lesson, 
+                    sc_class.fourth_lesson, sc_class.fifth_lesson, sc_class.sixth_lesson, 
+                    sc_class.seventh_lesson, sc_class.eighth_lesson
+                ] %}
+                {% for lesson in lessons %}
+                <li>
+                    <strong>{{ loop.index }}</strong> 
+                    <span>{{ lesson if lesson and lesson.strip() != "" else "—" }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endfor %}
+    </div>
+</main>
+
+<div class="footer-nav">
+    <a href="/admin" class="btn-vercel secondary" style="backdrop-filter: blur(8px); background: rgba(0,0,0,0.5);">Консоль</a>
+</div>
+
+</body>
+</html>

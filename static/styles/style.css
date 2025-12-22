@@ -1,0 +1,238 @@
+:root {
+    --bg: #000000;
+    --accents-1: #111111;
+    --accents-2: #333333;
+    --accents-3: #444444;
+    --foreground: #ffffff;
+    --secondary: #a1a1a1;
+    --blue: #0070f3;
+    --blue-light: #3291ff;
+    --red: #ff0000;
+    --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+body {
+    background-color: var(--bg);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    margin: 0;
+    line-height: 1.5;
+}
+
+/* Фоновая сетка Next.js */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: radial-gradient(circle, #222 1px, transparent 1px);
+    background-size: 32px 32px;
+    opacity: 0.4;
+    z-index: -1;
+}
+
+/* Навигация */
+.admin-nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    height: 64px;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--accents-2);
+    z-index: 1000;
+}
+
+.nav-content {
+    max-width: 1400px;
+    margin: 0 auto;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+}
+
+.nav-left { display: flex; align-items: center; gap: 12px; }
+.status-dot { width: 8px; height: 8px; background: #00ff00; border-radius: 50%; box-shadow: 0 0 10px #00ff00; }
+.sep { color: var(--accents-2); margin: 0 4px; }
+
+/* Кнопки */
+.btn-vercel {
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    border: 1px solid transparent;
+}
+
+.btn-vercel.primary {
+    background: var(--foreground);
+    color: var(--bg);
+}
+
+.btn-vercel.primary:hover {
+    background: transparent;
+    border-color: var(--foreground);
+    color: var(--foreground);
+}
+
+.btn-vercel.secondary {
+    background: transparent;
+    color: var(--secondary);
+    border-color: var(--accents-2);
+}
+
+.btn-vercel.secondary:hover {
+    color: var(--foreground);
+    border-color: var(--foreground);
+}
+
+/* Hero секция */
+.content { padding-top: 100px; padding-bottom: 100px; max-width: 1200px; margin: 0 auto; }
+.hero-section { text-align: center; margin-bottom: 80px; }
+.hero-title {
+    font-size: 4.5rem;
+    font-weight: 800;
+    letter-spacing: -0.06em;
+    background: linear-gradient(to bottom, #fff 40%, #555 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 16px;
+}
+.hero-subtitle { color: var(--secondary); font-size: 1.1rem; }
+
+/* Карточки классов */
+.classes_container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 32px;
+}
+
+.class-card {
+    background: var(--accents-1);
+    border: 1px solid var(--accents-2);
+    border-radius: 12px;
+    padding: 24px;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+
+.class-card:hover {
+    border-color: var(--accents-3);
+    transform: translateY(-4px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+
+/* Инпуты внутри карточки */
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.input-classname {
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--foreground);
+    width: 70%;
+    outline: none;
+}
+
+.input-classname.highlight { color: var(--blue-light); }
+
+.card-badge {
+    font-size: 0.7rem;
+    color: var(--accents-3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+
+.lessons-grid { display: grid; gap: 8px; }
+
+.input-wrapper {
+    display: flex;
+    align-items: center;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--accents-2);
+    border-radius: 6px;
+    padding: 4px 12px;
+    transition: 0.2s;
+}
+
+.input-wrapper:focus-within {
+    border-color: var(--foreground);
+    background: rgba(255,255,255,0.06);
+}
+
+.lesson-num {
+    font-size: 0.75rem;
+    color: var(--accents-3);
+    width: 20px;
+    font-weight: 600;
+}
+
+.input-wrapper input {
+    background: transparent;
+    border: none;
+    color: var(--foreground);
+    padding: 8px;
+    width: 100%;
+    font-size: 0.9rem;
+    outline: none;
+}
+
+/* Кнопка добавить */
+.add-card-btn {
+    border: 2px dashed var(--accents-2);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 480px;
+    cursor: pointer;
+    transition: 0.2s;
+    color: var(--secondary);
+}
+
+.add-card-btn:hover {
+    border-color: var(--foreground);
+    background: rgba(255,255,255,0.02);
+    color: var(--foreground);
+}
+
+.plus-icon {
+    font-size: 3rem;
+    margin-bottom: 12px;
+    font-weight: 200;
+}
+
+.add-card-btn span {
+    font-size: 0.7rem;
+    margin-top: 12px;
+    opacity: 0.5;
+}
+
+/* Кнопка удаления */
+.del-btn {
+    width: 100%;
+    margin-top: 24px;
+    background: transparent;
+    border: 1px solid var(--accents-2);
+    color: var(--secondary);
+    padding: 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: 0.2s;
+}
+
+.del-btn:hover {
+    border-color: var(--red);
+    color: var(--red);
+}
+
+.del-btn.cancel { border-color: var(--accents-3); }

@@ -1,0 +1,94 @@
+/* Контентная часть */
+.content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 100px 24px;
+}
+
+/* Заголовок в стиле Hero */
+h1 {
+    font-size: clamp(3rem, 8vw, 5rem);
+    font-weight: 800;
+    letter-spacing: -0.06em;
+    text-align: center;
+    background: linear-gradient(180deg, #fff 40%, #555 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 20px;
+}
+
+/* Сетка карточек */
+.classes_container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    margin-top: 60px;
+}
+
+/* Карточка класса */
+.schedule_class {
+    background: var(--accents-1);
+    border: 1px solid var(--accents-2);
+    border-radius: 12px;
+    padding: 32px 24px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+}
+
+.schedule_class:hover {
+    border-color: var(--accents-3);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+
+.class_name {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 24px;
+    letter-spacing: -0.02em;
+    color: var(--foreground);
+    border-bottom: 1px solid var(--accents-2);
+    padding-bottom: 12px;
+}
+
+/* Список уроков */
+ul {
+    list-style: none;
+}
+
+li {
+    display: flex;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    font-size: 0.95rem;
+    color: var(--secondary);
+}
+
+li:last-child {
+    border-bottom: none;
+}
+
+li strong {
+    color: var(--accents-3);
+    font-weight: 600;
+    font-size: 0.75rem;
+    width: 24px;
+}
+
+li span {
+    text-align: left;
+    color: var(--foreground);
+    font-weight: 400;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 200px;
+}
+
+/* Футер / Ссылка на админку */
+.footer-nav {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+}
