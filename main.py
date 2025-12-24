@@ -7,7 +7,6 @@ from fastapi.templating import Jinja2Templates
 from sqlmodel import select
 from typing import List
 from fastapi.responses import StreamingResponse
-from docx_gen import create_schedule_docx # Импортируем нашу функцию
 from sqlmodel import select
 from authx import AuthX, AuthXConfig, RequestToken
 from fastapi.middleware.cors import CORSMiddleware
@@ -15,15 +14,113 @@ from fastapi.responses import RedirectResponse
 from fastapi import Form, status # Import status
 from sqlmodel import SQLModel, Field
 from database.db import router, SessionDep, School_class, SiteSettings # Импортируем отсюда
+from fastapi.responses import RedirectResponse
+from fastapi import WebSocket, WebSocketDisconnect
+from typing import List
+import json
 
 
 
-app = FastAPI()
+
+
+
+
+app = FastAPI(
+    docs_url=None,      # Отключает /docs
+    redoc_url=None,     # Отключает /redoc
+    openapi_url=None    # Отключает /openapi.json (схему API)
+)
+
+
+room_settings = {} # {room_id: {"capacity": 2, "owner": "id"}}
+
+@app.get("/api/get-ice-servers")
+async def get_ice_servers():
+    # Здесь можно добавить проверку авторизации (Depends(auth.access_token_required))
+    return {
+        "iceServers": [
+            { "urls": "stun:licapp.ru:3478" },
+            {
+                "urls": "turn:licapp.ru:3478",
+                "username": "luser",  # Эти данные теперь скрыты от глаз
+                "credential": "lpass" 
+            }
+        ]
+    }
+
+
+
+
+
 app.include_router(router=router)
 
 
 
+class ConnectionManager:
+    def __init__(self):
+        self.rooms: dict[str, List[WebSocket]] = {}
 
+    async def connect(self, websocket: WebSocket, room_id: str):
+        await websocket.accept()
+        if room_id not in self.rooms:
+            self.rooms[room_id] = []
+        self.rooms[room_id].append(websocket)
+        print(f"User joined room {room_id}. Total: {len(self.rooms[room_id])}")
+
+    def disconnect(self, websocket: WebSocket, room_id: str):
+        if room_id in self.rooms:
+            if websocket in self.rooms[room_id]:
+                self.rooms[room_id].remove(websocket)
+            if not self.rooms[room_id]:
+                del self.rooms[room_id]
+        print(f"User left room {room_id}")
+
+    async def broadcast(self, message: dict, room_id: str, exclude: WebSocket):
+        if room_id in self.rooms:
+            # Превращаем словарь в строку ОДИН раз
+            msg_str = json.dumps(message)
+            for connection in self.rooms[room_id]:
+                if connection != exclude:
+                    try:
+                        await connection.send_text(msg_str)
+                    except:
+                        # Если не удалось отправить, значит сокет мертв
+                        pass
+
+manager = ConnectionManager()
+
+@app.websocket("/ws/call/{room_id}/{capacity}")
+async def websocket_endpoint(websocket: WebSocket, room_id: str, capacity: int):
+    # Приводим к верхнему регистру, чтобы 'test' и 'TEST' были одной комнатой
+    room_id = room_id.upper()
+    
+    current_room = manager.rooms.get(room_id, [])
+    if len(current_room) >= capacity:
+        await websocket.accept()
+        await websocket.send_json({"type": "error", "message": "Комната заполнена"})
+        await websocket.close()
+        return
+
+    await manager.connect(websocket, room_id)
+    
+    # Отправляем приветствие только самому пользователю
+    await websocket.send_json({
+        "type": "welcome", 
+        "count": len(manager.rooms[room_id])
+    })
+    
+    try:
+        while True:
+            # Ждем данные (сигналы Offer/Answer/Candidate)
+            data = await websocket.receive_text()
+            message = json.loads(data)
+            # Пересылаем остальным
+            await manager.broadcast(message, room_id, exclude=websocket)
+    except WebSocketDisconnect:
+        manager.disconnect(websocket, room_id)
+    except Exception as e:
+        print(f"WS Error: {e}")
+        manager.disconnect(websocket, room_id)
 config = AuthXConfig(
     JWT_ALGORITHM="HS256",
     JWT_SECRET_KEY="1234",             # Ensure this is identical everywhere
@@ -115,27 +212,6 @@ async def delete_db_and_tables(sc_class_id: int, session: SessionDep):
     return {"ok": True}
 
 
-@app.get("/download/docx")
-async def download_docx(session: SessionDep):
-    # 1. Получаем все данные из базы
-    statement = select(School_class)
-    classes = session.exec(statement).all()
-    
-    if not classes:
-        raise HTTPException(status_code=404, detail="База данных пуста")
-
-    # 2. Генерируем DOCX в памяти
-    docx_file = create_schedule_docx(classes)
-
-    # 3. Отдаем файл пользователю
-    filename = "schedule.docx"
-    return StreamingResponse(
-        docx_file,
-        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-        headers={"Content-Disposition": f"attachment; filename={filename}"}
-    )
-
-
 
 @app.post('/api/login')
 async def login(username: str = Form(...), password: str = Form(...)):
@@ -191,3 +267,9 @@ async def save_settings(settings: SiteSettings, session: SessionDep):
     session.add(db_settings)
     session.commit()
     return {"ok": True}
+
+
+
+@app.get("/call")
+async def get_call_page(request: Request):
+    return templates.TemplateResponse("call.html", {"request": request})

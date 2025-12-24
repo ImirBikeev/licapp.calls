@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Лицей Видеосвязь Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { background-color: #020617; overflow: hidden; color: white; font-family: sans-serif; }
+        #remoteVideo { position: fixed; inset: 0; width: 100vw; height: 100vh; object-fit: cover; z-index: 1; background: #020617; }
+        #localVideo { 
+            position: fixed; bottom: 110px; right: 20px; width: 140px; height: 90px;
+            border-radius: 12px; border: 2px solid rgba(59, 130, 246, 0.6);
+            object-fit: cover; z-index: 20; background: #000; box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+        }
+        .ui-overlay { position: fixed; inset: 0; pointer-events: none; z-index: 30; }
+        .ui-element { pointer-events: auto; }
+        .glass { background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); }
+        .control-btn { width: 54px; height: 54px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: 0.2s; cursor: pointer; border: none; }
+        .btn-active { background: rgba(255, 255, 255, 0.1); color: white; }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-toggle-off { background: #ef4444 !important; }
+        .screen-sharing { color: #3b82f6 !important; background: rgba(59, 130, 246, 0.2) !important; }
+    </style>
+</head>
+<body>
+
+    <!-- Меню выбора комнаты -->
+    <div id="roomMenu" class="fixed inset-0 flex items-center justify-center z-[100] bg-slate-950 px-4 text-center">
+        <div class="glass p-8 rounded-3xl w-full max-w-md shadow-2xl">
+            <h1 class="text-3xl font-bold mb-2 text-blue-500">Video Space</h1>
+            <p class="text-slate-400 mb-8 text-sm">Лицей Видеосвязь</p>
+            
+            <input type="text" id="roomInput" placeholder="ID комнаты" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 mb-4 text-center text-lg outline-none focus:border-blue-500">
+            
+            <select id="capacityInput" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 mb-6 outline-none">
+                <option value="2">2 человека</option>
+                <option value="4">4 человека</option>
+            </select>
+
+            <button id="btnStart" class="w-full bg-blue-600 hover:bg-blue-500 py-4 rounded-xl font-bold text-lg transition-all shadow-lg">
+                Войти в эфир
+            </button>
+            <button id="btnGenLink" class="w-full text-blue-400 text-sm mt-4 hover:underline">Создать ссылку-приглашение</button>
+        </div>
+    </div>
+
+    <!-- Интерфейс звонка -->
+    <div id="app" class="hidden">
+        <video id="remoteVideo" autoplay playsinline></video>
+        <video id="localVideo" autoplay playsinline muted></video>
+
+        <div class="ui-overlay p-6 flex flex-col justify-between">
+            <div class="flex justify-between items-start ui-element">
+                <div class="glass px-4 py-2 rounded-2xl">
+                    <div class="flex items-center gap-2">
+                        <div class="w-2 h-2 bg-red-500 rounded-full animate-ping"></div>
+                        <span id="displayRoom" class="font-bold"></span>
+                    </div>
+                    <div id="status" class="text-xs text-slate-400">Инициализация...</div>
+                </div>
+                <button id="btnCopy" class="glass p-3 rounded-xl ui-element"><i class="fas fa-share-alt"></i></button>
+            </div>
+
+            <div class="flex justify-center gap-4 ui-element mb-4">
+                <button id="micBtn" class="control-btn btn-active"><i class="fas fa-microphone" id="micIcon"></i></button>
+                <button id="camBtn" class="control-btn btn-active"><i class="fas fa-video" id="camIcon"></i></button>
+                <button id="screenBtn" class="control-btn btn-active"><i class="fas fa-desktop" id="screenIcon"></i></button>
+                <button id="exitBtn" class="control-btn btn-danger"><i class="fas fa-phone-slash"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            let state = {
+                stream: null, pc: null, ws: null, room: '', 
+                cap: 2, screen: null, ice: null, remoteSet: false, queue: []
+            };
+
+            // Элементы
+            const dom = {
+                roomMenu: document.getElementById('roomMenu'),
+                app: document.getElementById('app'),
+                status: document.getElementById('status'),
+                localVid: document.getElementById('localVideo'),
+                remoteVid: document.getElementById('remoteVideo'),
+                roomInp: document.getElementById('roomInput')
+            };
+
+            // 1. Авто-вход по ссылке
+            const params = new URLSearchParams(window.location.search);
+            if(params.get('room')) {
+                dom.roomInp.value = params.get('room').toUpperCase();
+                if(params.get('cap')) document.getElementById('capacityInput').value = params.get('cap');
+            }
+
+            // --- ОБРАБОТЧИКИ КНОПОК ---
+            document.getElementById('btnStart').onclick = () => startSession();
+            document.getElementById('btnGenLink').onclick = () => {
+                const id = Math.random().toString(36).substring(2, 8).toUpperCase();
+                dom.roomInp.value = id;
+                copyLink(id);
+            };
+            document.getElementById('btnCopy').onclick = () => copyLink(state.room);
+            document.getElementById('micBtn').onclick = () => toggleMic();
+            document.getElementById('camBtn').onclick = () => toggleCam();
+            document.getElementById('screenBtn').onclick = () => toggleScreen();
+            document.getElementById('exitBtn').onclick = () => location.href = '/';
+
+            function copyLink(id) {
+                const cap = document.getElementById('capacityInput').value;
+                const link = `${window.location.origin}${window.location.pathname}?room=${id}&cap=${cap}`;
+                navigator.clipboard.writeText(link);
+                alert("Ссылка скопирована!");
+            }
+
+            async function startSession() {
+                state.room = dom.roomInp.value.toUpperCase();
+                state.cap = document.getElementById('capacityInput').value;
+                if(!state.room) return;
+
+                dom.roomMenu.classList.add('hidden');
+                dom.app.classList.remove('hidden');
+                document.getElementById('displayRoom').innerText = state.room;
+
+                try {
+                    const res = await fetch('/api/get-ice-servers');
+                    state.ice = await res.json();
+
+                    state.stream = await navigator.mediaDevices.getUserMedia({
+                        video: { width: 1280, height: 720 },
+                        audio: { echoCancellation: true, noiseSuppression: true }
+                    });
+                    dom.localVid.srcObject = state.stream;
+
+                    const prot = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+                    state.ws = new WebSocket(`${prot}//${window.location.host}/ws/call/${state.room}/${state.cap}`);
+
+                    state.ws.onmessage = async (e) => {
+                        const data = JSON.parse(e.data);
+                        if(data.type === "welcome") {
+                            if(data.count > 1) { dom.status.innerText = "Вызов..."; initCall(); }
+                            else { dom.status.innerText = "Ожидание..."; }
+                        } else if(data.offer) {
+                            handleOffer(data.offer);
+                        } else if(data.answer) {
+                            await state.pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+                            state.remoteSet = true;
+                            while(state.queue.length) await state.pc.addIceCandidate(state.queue.shift());
+                        } else if(data.iceCandidate) {
+                            const c = new RTCIceCandidate(data.iceCandidate);
+                            if(state.remoteSet) await state.pc.addIceCandidate(c);
+                            else state.queue.push(c);
+                        }
+                    };
+                } catch(e) { alert("Доступ к камере запрещен или ошибка сети."); }
+            }
+
+            async function createPC() {
+                if(state.pc) return;
+                state.pc = new RTCPeerConnection(state.ice);
+                state.stream.getTracks().forEach(t => state.pc.addTrack(t, state.stream));
+                
+                state.pc.ontrack = (e) => {
+                    dom.remoteVid.srcObject = e.streams[0];
+                    dom.status.innerText = "В эфире";
+                };
+                state.pc.onicecandidate = (e) => {
+                    if(e.candidate) state.ws.send(JSON.stringify({iceCandidate: e.candidate}));
+                };
+            }
+
+            async function initCall() {
+                await createPC();
+                const offer = await state.pc.createOffer();
+                await state.pc.setLocalDescription(offer);
+                state.ws.send(JSON.stringify({offer}));
+            }
+
+            async function handleOffer(offer) {
+                await createPC();
+                await state.pc.setRemoteDescription(new RTCSessionDescription(offer));
+                state.remoteSet = true;
+                while(state.queue.length) await state.pc.addIceCandidate(state.queue.shift());
+                const answer = await state.pc.createAnswer();
+                await state.pc.setLocalDescription(answer);
+                state.ws.send(JSON.stringify({answer}));
+            }
+
+            function toggleMic() {
+                const t = state.stream.getAudioTracks()[0];
+                t.enabled = !t.enabled;
+                document.getElementById('micBtn').classList.toggle('btn-toggle-off', !t.enabled);
+                document.getElementById('micIcon').className = t.enabled ? 'fas fa-microphone' : 'fas fa-microphone-slash';
+            }
+
+            function toggleCam() {
+                const t = state.stream.getVideoTracks()[0];
+                t.enabled = !t.enabled;
+                document.getElementById('camBtn').classList.toggle('btn-toggle-off', !t.enabled);
+            }
+
+            // --- ДЕМОНСТРАЦИЯ ЭКРАНА (ПК + МОБИЛЬНЫЕ) ---
+            async function toggleScreen() {
+                if(!state.screen) {
+                    try {
+                        // getDisplayMedia работает на мобильном Chrome/Safari
+                        state.screen = await navigator.mediaDevices.getDisplayMedia({ video: true });
+                        const screenTrack = state.screen.getVideoTracks()[0];
+                        
+                        // Меняем камеру на экран в потоке PeerConnection
+                        const sender = state.pc.getSenders().find(s => s.track.kind === 'video');
+                        await sender.replaceTrack(screenTrack);
+                        
+                        dom.localVid.srcObject = state.screen;
+                        document.getElementById('screenBtn').classList.add('screen-sharing');
+                        document.getElementById('screenIcon').className = 'fas fa-stop-circle';
+
+                        screenTrack.onended = () => toggleScreen(); // Если нажали системную кнопку "Стоп"
+                    } catch(e) { console.warn("Демонстрация отменена или не поддерживается"); }
+                } else {
+                    const videoTrack = state.stream.getVideoTracks()[0];
+                    const sender = state.pc.getSenders().find(s => s.track.kind === 'video');
+                    await sender.replaceTrack(videoTrack);
+                    
+                    dom.localVid.srcObject = state.stream;
+                    state.screen.getTracks().forEach(t => t.stop());
+                    state.screen = null;
+                    document.getElementById('screenBtn').classList.remove('screen-sharing');
+                    document.getElementById('screenIcon').className = 'fas fa-desktop';
+                }
+            }
+        })();
+    </script>
+</body>
+</html>
